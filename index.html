@@ -40,7 +40,7 @@
             </fieldset>
 
             <!-- Форма редактирования изображения -->
-            <div class="img-upload__overlay  hidden">
+            <div class="img-upload__overlay  hidden" role="dialog" aria-modal="true" aria-label="Редактирование фотографии">
               <div class="img-upload__wrapper">
                 <div class="img-upload__preview-container">
 
@@ -117,10 +117,10 @@
                 <!-- Добавление хэш-тегов и комментария к изображению -->
                 <fieldset class="img-upload__text text">
                   <div class="img-upload__field-wrapper">
-                    <input type="text" class="text__hashtags" name="hashtags" placeholder="#ХэшТег">
+                    <input type="text" class="text__hashtags" name="hashtags" aria-label="Хэш-теги" placeholder="#ХэшТег">
                   </div>
                   <div class="img-upload__field-wrapper">
-                    <textarea class="text__description" name="description" placeholder="Ваш комментарий..."></textarea>
+                    <textarea class="text__description" name="description" aria-label="Комментарий" placeholder="Ваш комментарий..."></textarea>
                   </div>
                 </fieldset>
 
@@ -132,12 +132,11 @@
         </div>
       </section>
 
-      <!-- Здесь будут изображения других пользователей -->
-
+      <div class="pictures__list"></div>
     </section>
 
     <!-- Полноэкранный показ изображения -->
-    <section class="big-picture  overlay  hidden">
+    <section class="big-picture  overlay  hidden" role="dialog" aria-modal="true" aria-label="Просмотр фотографии">
       <h2 class="big-picture__title  visually-hidden">Просмотр фотографии</h2>
       <div class="big-picture__preview">
 
@@ -150,22 +149,13 @@
         <div class="big-picture__social  social">
           <div class="social__header">
             <img class="social__picture" src="img/avatar-1.svg" alt="Аватар автора фотографии" width="35" height="35">
-            <p class="social__caption">Тестим новую камеру! =)</p>
-            <p class="social__likes">Нравится <span class="likes-count">356</span></p>
+            <p class="social__caption"></p>
+            <p class="social__likes">Нравится <span class="likes-count"></span></p>
           </div>
 
           <!-- Комментарии к изображению -->
-          <div class="social__comment-count"><span class="comments-shown">5</span> из <span class="comments-count">125</span> комментариев</div>
-          <ul class="social__comments">
-            <li class="social__comment">
-              <img class="social__picture" src="img/avatar-4.svg" alt="Аватар комментатора фотографии" width="35" height="35">
-              <p class="social__text">Мега фото! Просто обалдеть. Как вам так удалось?</p>
-            </li>
-            <li class="social__comment">
-              <img class="social__picture" src="img/avatar-3.svg" alt="Аватар комментатора фотографии" width="35" height="35">
-               <p class="social__text">Да это фоташоп!!!!!!!!</p>
-            </li>
-          </ul>
+          <div class="social__comment-count" aria-live="polite"><span class="comments-shown"></span> из <span class="comments-count"></span> комментариев</div>
+          <ul class="social__comments"></ul>
 
           <!-- Кнопка для загрузки новой порции комментариев -->
           <button type="button" class="social__comments-loader  comments-loader">Загрузить еще</button>
@@ -179,7 +169,7 @@
         </div>
 
         <!-- Кнопка для выхода из полноэкранного просмотра изображения -->
-        <button type="reset" class="big-picture__cancel  cancel" id="picture-cancel">Закрыть</button>
+        <button type="button" class="big-picture__cancel  cancel" id="picture-cancel">Закрыть</button>
       </div>
     </section>
   </main>
@@ -210,9 +200,9 @@
 
   <!-- Сообщение с ошибкой загрузки изображения -->
   <template id="error">
-    <section class="error">
+    <section class="error" role="alertdialog" aria-modal="true" aria-labelledby="error-title">
       <div class="error__inner">
-        <h2 class="error__title">Ошибка загрузки файла</h2>
+        <h2 class="error__title" id="error-title">Ошибка загрузки файла</h2>
         <button type="button" class="error__button">Вернуться к форме</button>
       </div>
     </section>
@@ -220,17 +210,19 @@
 
   <!-- Сообщение об успешной загрузке изображения -->
   <template id="success">
-    <section class="success">
+    <section class="success" role="dialog" aria-modal="true" aria-labelledby="success-title">
       <div class="success__inner">
-        <h2 class="success__title">Изображение успешно загружено</h2>
+        <h2 class="success__title" id="success-title">Изображение успешно загружено</h2>
         <button type="button" class="success__button">Круто!</button>
       </div>
     </section>
   </template>
 
-  <!-- Экран загрузки изображения -->
-  <template id="messages">
-    <div class="img-upload__message  img-upload__message--loading">Загружаем...</div>
+  <template id="comment">
+    <li class="social__comment">
+      <img class="social__picture" alt="" width="35" height="35">
+      <p class="social__text"></p>
+    </li>
   </template>
 
   <script src="vendor/nouislider/nouislider.min.js"></script>

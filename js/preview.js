@@ -1,22 +1,26 @@
-const image = document.querySelector('.img-upload__preview img');
-const defaultSource = image.src;
-const samples = document.querySelectorAll('.effects__preview');
+const previewElement = document.querySelector('.img-upload__preview img');
+const sampleElements = document.querySelectorAll('.effects__preview');
+const defaultSource = previewElement.src;
 let previewUrl;
 
-const showPreview = (file) => {
-  previewUrl = URL.createObjectURL(file);
-  image.src = previewUrl;
-  samples.forEach((sample) => {
-    sample.style.backgroundImage = `url("${previewUrl}")`;
+const setPreview = (source, background) => {
+  previewElement.src = source;
+  sampleElements.forEach((sampleElement) => {
+    sampleElement.style.backgroundImage = background;
   });
 };
 
 const clearPreview = () => {
-  image.src = defaultSource;
-  samples.forEach((sample) => {
-    sample.style.backgroundImage = '';
-  });
-  URL.revokeObjectURL(previewUrl);
+  if (previewUrl) {
+    URL.revokeObjectURL(previewUrl);
+    previewUrl = null;
+    setPreview(defaultSource, '');
+  }
 };
 
-export {showPreview, clearPreview};
+const showPreview = (file) => {
+  previewUrl = URL.createObjectURL(file);
+  setPreview(previewUrl, `url("${previewUrl}")`);
+};
+
+export {previewElement, showPreview, clearPreview};

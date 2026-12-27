@@ -1,25 +1,41 @@
 import {openPicture} from './picture.js';
 
-const container = document.querySelector('.pictures');
-const template = document.querySelector('#picture').content.querySelector('.picture');
+const listElement = document.querySelector('.pictures__list');
+const templateElement = document.querySelector('#picture').content.firstElementChild;
 
-const renderThumbnails = (photos) => {
-  const fragment = document.createDocumentFragment();
-  photos.forEach((photo) => {
-    const thumbnail = template.cloneNode(true);
-    const image = thumbnail.querySelector('.picture__img');
-    image.src = photo.url;
-    image.alt = photo.description;
-    thumbnail.querySelector('.picture__likes').textContent = photo.likes;
-    thumbnail.querySelector('.picture__comments').textContent = photo.comments.length;
-    thumbnail.addEventListener('click', (evt) => {
-      evt.preventDefault();
-      openPicture(photo);
-    });
-    fragment.append(thumbnail);
-  });
-  container.querySelectorAll('.picture').forEach((thumbnail) => thumbnail.remove());
-  container.append(fragment);
+const createThumbnail = (photo, index) => {
+  const thumbnailElement = templateElement.cloneNode(true);
+  const imageElement = thumbnailElement.querySelector('.picture__img');
+  thumbnailElement.dataset.index = index;
+  imageElement.src = photo.url;
+  imageElement.alt = photo.description;
+  thumbnailElement.querySelector('.picture__likes').textContent = photo.likes;
+  thumbnailElement.querySelector('.picture__comments').textContent = photo.comments.length;
+  return thumbnailElement;
 };
 
-export {renderThumbnails};
+const initThumbnails = (photos) => {
+  const thumbnails = new Map();
+  const fragment = document.createDocumentFragment();
+  photos.forEach((photo, index) => {
+    const thumbnailElement = createThumbnail(photo, index);
+    thumbnails.set(photo, thumbnailElement);
+    fragment.append(thumbnailElement);
+  });
+  listElement.append(fragment);
+
+  const onListClick = (evt) => {
+    const thumbnailElement = evt.target.closest('.picture');
+    if (thumbnailElement) {
+      evt.preventDefault();
+      openPicture(photos[thumbnailElement.dataset.index]);
+    }
+  };
+
+  listElement.addEventListener('click', onListClick);
+  return (filteredPhotos) => {
+    listElement.replaceChildren(...filteredPhotos.map((photo) => thumbnails.get(photo)));
+  };
+};
+
+export {initThumbnails};

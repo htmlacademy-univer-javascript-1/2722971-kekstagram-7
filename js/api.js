@@ -1,4 +1,5 @@
 const BASE_URL = 'https://29.javascript.htmlacademy.pro/kekstagram';
+const REQUEST_TIMEOUT = 30000;
 
 const request = async (url, options) => {
   const response = await fetch(url, options);
@@ -9,10 +10,14 @@ const request = async (url, options) => {
 };
 
 const getPhotos = async () => {
-  const response = await request(`${BASE_URL}/data`);
+  const response = await request(`${BASE_URL}/data`, {signal: AbortSignal.timeout(REQUEST_TIMEOUT)});
   return response.json();
 };
 
-const sendPhoto = (data) => request(BASE_URL, {method: 'POST', body: data});
+const sendPhoto = (data, signal) => request(BASE_URL, {
+  method: 'POST',
+  body: data,
+  signal: AbortSignal.any([signal, AbortSignal.timeout(REQUEST_TIMEOUT)])
+});
 
 export {getPhotos, sendPhoto};

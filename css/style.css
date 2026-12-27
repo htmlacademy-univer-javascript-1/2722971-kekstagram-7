@@ -133,7 +133,7 @@ main {
 }
 
 .img-filters--inactive {
-  opacity: 0;
+  visibility: hidden;
 }
 
 .img-filters__button {
@@ -192,6 +192,10 @@ main {
 
   -ms-grid-columns: (1fr)[7];
       grid-template-columns: repeat(7, 1fr);
+}
+
+.pictures__list {
+  display: contents;
 }
 
 .picture {
@@ -826,6 +830,7 @@ main {
 .social__caption {
   margin: 0;
   margin-right: 15px;
+  overflow-wrap: anywhere;
 }
 
 .social__likes {
@@ -933,6 +938,7 @@ main {
 
 .social__text {
   margin: 0;
+  overflow-wrap: anywhere;
 }
 
 
@@ -1188,6 +1194,7 @@ main {
 .success {
   position: fixed;
   display: flex;
+  overflow: auto;
   justify-content: center;
   align-items: flex-start;
 
@@ -1195,7 +1202,7 @@ main {
   top: 0;
   right: 0;
   bottom: 0;
-  z-index: 1;
+  z-index: 3;
 
   background-color: rgba(0, 0, 0, 0.8);
 }
@@ -1410,11 +1417,6 @@ main {
 
 .effect-level__slider .noUi-connect {
   background: #ffe753;
-}
-
-.error,
-.success {
-  z-index: 3;
 }
 
 .data-error {

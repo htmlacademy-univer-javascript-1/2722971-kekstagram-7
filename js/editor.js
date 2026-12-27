@@ -1,63 +1,85 @@
+import {previewElement} from './preview.js';
+
 const SCALE_STEP = 25;
 const MIN_SCALE = 25;
 const MAX_SCALE = 100;
-const EFFECTS = {
-  chrome: {filter: 'grayscale', min: 0, max: 1, step: 0.1, unit: ''},
-  sepia: {filter: 'sepia', min: 0, max: 1, step: 0.1, unit: ''},
-  marvin: {filter: 'invert', min: 0, max: 100, step: 1, unit: '%'},
-  phobos: {filter: 'blur', min: 0, max: 3, step: 0.1, unit: 'px'},
-  heat: {filter: 'brightness', min: 1, max: 3, step: 0.1, unit: ''}
+const HANDLE_ATTRIBUTES = [{'aria-label': 'Интенсивность эффекта'}];
+
+const effectSettings = {
+  chrome: {filter: 'grayscale', range: {min: 0, max: 1}, step: 0.1, unit: ''},
+  sepia: {filter: 'sepia', range: {min: 0, max: 1}, step: 0.1, unit: ''},
+  marvin: {filter: 'invert', range: {min: 0, max: 100}, step: 1, unit: '%'},
+  phobos: {filter: 'blur', range: {min: 0, max: 3}, step: 0.1, unit: 'px'},
+  heat: {filter: 'brightness', range: {min: 1, max: 3}, step: 0.1, unit: ''}
 };
 
-const preview = document.querySelector('.img-upload__preview img');
-const scale = document.querySelector('.scale__control--value');
-const level = document.querySelector('.effect-level__value');
-const container = document.querySelector('.img-upload__effect-level');
-const slider = container.querySelector('.effect-level__slider');
+const scaleElement = document.querySelector('.scale__control--value');
+const smallerButtonElement = document.querySelector('.scale__control--smaller');
+const biggerButtonElement = document.querySelector('.scale__control--bigger');
+const effectsElement = document.querySelector('.effects');
+const containerElement = document.querySelector('.img-upload__effect-level');
+const levelElement = containerElement.querySelector('.effect-level__value');
+const sliderElement = containerElement.querySelector('.effect-level__slider');
+
+let scale = MAX_SCALE;
+let currentEffect;
 
 const setScale = (value) => {
-  const percent = Math.max(MIN_SCALE, Math.min(value, MAX_SCALE));
-  scale.value = `${percent}%`;
-  preview.style.transform = `scale(${percent / MAX_SCALE})`;
+  scale = Math.max(MIN_SCALE, Math.min(value, MAX_SCALE));
+  scaleElement.value = `${scale}%`;
+  previewElement.style.transform = `scale(${scale / MAX_SCALE})`;
 };
 
-const setEffect = (effect) => {
-  if (slider.noUiSlider) {
-    slider.noUiSlider.destroy();
+const onSmallerButtonClick = () => setScale(scale - SCALE_STEP);
+const onBiggerButtonClick = () => setScale(scale + SCALE_STEP);
+
+const onSliderUpdate = (formattedValues, handle, values) => {
+  const {filter, unit} = currentEffect;
+  const value = values[handle];
+  levelElement.value = value;
+  previewElement.style.filter = `${filter}(${value}${unit})`;
+};
+
+const clearEffect = () => {
+  containerElement.classList.add('hidden');
+  previewElement.style.filter = '';
+  levelElement.value = '';
+  if (sliderElement.noUiSlider) {
+    sliderElement.noUiSlider.destroy();
   }
-  container.classList.toggle('hidden', !effect);
-  if (!effect) {
-    preview.style.filter = '';
-    level.value = '';
+};
+
+const onEffectsChange = (evt) => {
+  currentEffect = effectSettings[evt.target.value];
+  if (!currentEffect) {
+    clearEffect();
     return;
   }
 
-  const {min, max, step, filter, unit} = effect;
-  noUiSlider.create(slider, {
-    range: {min, max},
-    start: max,
-    step,
-    connect: 'lower'
+  const {range, step} = currentEffect;
+  const options = {range, step, start: range.max};
+  if (sliderElement.noUiSlider) {
+    sliderElement.noUiSlider.updateOptions(options);
+    return;
+  }
+  containerElement.classList.remove('hidden');
+  noUiSlider.create(sliderElement, {
+    ...options,
+    connect: 'lower',
+    handleAttributes: HANDLE_ATTRIBUTES
   });
-  slider.noUiSlider.on('update', ([value]) => {
-    level.value = Number(value);
-    preview.style.filter = `${filter}(${level.value}${unit})`;
-  });
+  sliderElement.noUiSlider.on('update', onSliderUpdate);
 };
 
 const resetEditor = () => {
   setScale(MAX_SCALE);
-  setEffect(null);
+  clearEffect();
 };
 
-document.querySelector('.scale__control--smaller').addEventListener('click', () => {
-  setScale(parseInt(scale.value, 10) - SCALE_STEP);
-});
-document.querySelector('.scale__control--bigger').addEventListener('click', () => {
-  setScale(parseInt(scale.value, 10) + SCALE_STEP);
-});
-document.querySelector('.effects').addEventListener('change', (evt) => {
-  setEffect(EFFECTS[evt.target.value]);
-});
+const enableEditor = (signal) => {
+  smallerButtonElement.addEventListener('click', onSmallerButtonClick, {signal});
+  biggerButtonElement.addEventListener('click', onBiggerButtonClick, {signal});
+  effectsElement.addEventListener('change', onEffectsChange, {signal});
+};
 
-export {resetEditor};
+export {enableEditor, resetEditor};

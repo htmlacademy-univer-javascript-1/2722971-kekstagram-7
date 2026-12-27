@@ -1,67 +1,85 @@
-import {showPreview, clearPreview} from './preview.js';
 import {sendPhoto} from './api.js';
-import {showMessage} from './messages.js';
-import {resetEditor} from './editor.js';
+import {enableEditor, resetEditor} from './editor.js';
+import {showSuccess, showUploadError} from './messages.js';
+import {openModal, closeModal} from './modal.js';
+import {showPreview, clearPreview} from './preview.js';
 import {createValidation} from './validation.js';
 
-const form = document.querySelector('.img-upload__form');
-const input = form.querySelector('.img-upload__input');
-const overlay = form.querySelector('.img-upload__overlay');
-const cancel = form.querySelector('.img-upload__cancel');
-const submit = form.querySelector('.img-upload__submit');
-const pristine = createValidation(form);
+const PENDING_LABEL = 'Публикую…';
 
-function closeForm() {
-  overlay.classList.add('hidden');
-  document.body.classList.remove('modal-open');
-  document.removeEventListener('keydown', onDocumentKeydown);
-  form.reset();
-  pristine.reset();
-}
-
-function onDocumentKeydown(evt) {
-  if (evt.key === 'Escape' && !submit.disabled && !evt.target.matches('.text__hashtags, .text__description')) {
-    closeForm();
-  }
-}
-
-const openForm = () => {
-  if (!input.files.length) {
-    return;
-  }
-  showPreview(input.files[0]);
-  overlay.classList.remove('hidden');
-  document.body.classList.add('modal-open');
-  document.addEventListener('keydown', onDocumentKeydown);
-  cancel.focus();
-};
-
-input.addEventListener('change', openForm);
-cancel.addEventListener('click', closeForm);
-form.addEventListener('reset', resetEditor);
-form.addEventListener('reset', clearPreview);
+const formElement = document.querySelector('.img-upload__form');
+const inputElement = formElement.querySelector('.img-upload__input');
+const overlayElement = formElement.querySelector('.img-upload__overlay');
+const cancelButtonElement = formElement.querySelector('.img-upload__cancel');
+const submitButtonElement = formElement.querySelector('.img-upload__submit');
+const submitLabel = submitButtonElement.textContent;
+const validator = createValidation(formElement);
 
 const setPending = (pending) => {
-  submit.disabled = pending;
-  cancel.disabled = pending;
-  submit.textContent = pending ? 'Публикую…' : 'Опубликовать';
+  submitButtonElement.disabled = pending;
+  if (pending) {
+    submitButtonElement.textContent = PENDING_LABEL;
+  } else {
+    submitButtonElement.textContent = submitLabel;
+  }
 };
 
-const onFormSubmit = async (evt) => {
-  evt.preventDefault();
-  if (submit.disabled || !pristine.validate()) {
-    return;
+const onFormReset = () => {
+  resetEditor();
+  clearPreview();
+  validator.reset();
+  setPending(false);
+};
+
+const closeForm = () => {
+  closeModal();
+  formElement.reset();
+};
+
+const onCancelButtonClick = () => closeForm();
+
+const onFormEscape = () => {
+  if (!validator.hasFocus()) {
+    closeForm();
   }
+};
+
+const submitForm = async (signal) => {
   setPending(true);
   try {
-    await sendPhoto(new FormData(form));
-    closeForm();
-    showMessage('success');
+    await sendPhoto(new FormData(formElement), signal);
   } catch (error) {
-    showMessage('error');
-  } finally {
-    setPending(false);
+    if (!signal.aborted) {
+      setPending(false);
+      showUploadError();
+    }
+    return;
+  }
+  if (!signal.aborted) {
+    closeForm();
+    showSuccess();
   }
 };
 
-form.addEventListener('submit', onFormSubmit);
+const onFileChange = () => {
+  const [file] = inputElement.files;
+  if (!file) {
+    return;
+  }
+  showPreview(file);
+  const signal = openModal(overlayElement, cancelButtonElement, onFormEscape);
+  enableEditor(signal);
+
+  const onFormSubmit = (evt) => {
+    evt.preventDefault();
+    if (!submitButtonElement.disabled && validator.validate()) {
+      submitForm(signal);
+    }
+  };
+
+  cancelButtonElement.addEventListener('click', onCancelButtonClick, {signal});
+  formElement.addEventListener('submit', onFormSubmit, {signal});
+};
+
+inputElement.addEventListener('change', onFileChange);
+formElement.addEventListener('reset', onFormReset);

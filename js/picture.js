@@ -1,63 +1,51 @@
+import {openModal, closeModal} from './modal.js';
+
 const COMMENTS_PER_PAGE = 5;
-const dialog = document.querySelector('.big-picture');
-const image = dialog.querySelector('.big-picture__img img');
-const list = dialog.querySelector('.social__comments');
-const template = list.querySelector('.social__comment');
-const counter = dialog.querySelector('.social__comment-count');
-const loader = dialog.querySelector('.comments-loader');
-const closeButton = dialog.querySelector('.big-picture__cancel');
 
-const renderComments = (comments) => {
-  const fragment = document.createDocumentFragment();
-  comments.forEach(({avatar, name, message}) => {
-    const item = template.cloneNode(true);
-    const icon = item.querySelector('.social__picture');
-    icon.src = avatar;
-    icon.alt = name;
-    item.querySelector('.social__text').textContent = message;
-    fragment.append(item);
-  });
-  list.append(fragment);
+const dialogElement = document.querySelector('.big-picture');
+const imageElement = dialogElement.querySelector('.big-picture__img img');
+const captionElement = dialogElement.querySelector('.social__caption');
+const likesElement = dialogElement.querySelector('.likes-count');
+const totalElement = dialogElement.querySelector('.comments-count');
+const shownElement = dialogElement.querySelector('.comments-shown');
+const listElement = dialogElement.querySelector('.social__comments');
+const templateElement = document.querySelector('#comment').content.firstElementChild;
+const loaderElement = dialogElement.querySelector('.comments-loader');
+const closeButtonElement = dialogElement.querySelector('.big-picture__cancel');
+
+const createComment = ({avatar, name, message}) => {
+  const itemElement = templateElement.cloneNode(true);
+  const iconElement = itemElement.querySelector('.social__picture');
+  iconElement.src = avatar;
+  iconElement.alt = name;
+  itemElement.querySelector('.social__text').textContent = message;
+  return itemElement;
 };
 
-let commentsForPhoto = [];
-
-const showNextComments = () => {
-  const start = list.childElementCount;
-  renderComments(commentsForPhoto.slice(start, start + COMMENTS_PER_PAGE));
-  counter.querySelector('.comments-shown').textContent = list.childElementCount;
-  loader.classList.toggle('hidden', list.childElementCount >= commentsForPhoto.length);
+const showNextComments = (comments) => {
+  const start = listElement.childElementCount;
+  const nextComments = comments.slice(start, start + COMMENTS_PER_PAGE);
+  listElement.append(...nextComments.map(createComment));
+  shownElement.textContent = listElement.childElementCount;
+  loaderElement.classList.toggle('hidden', listElement.childElementCount === comments.length);
 };
 
-function onDocumentKeydown(evt) {
-  if (evt.key === 'Escape') {
-    closePicture();
-  }
-}
-
-function closePicture() {
-  dialog.classList.add('hidden');
-  document.body.classList.remove('modal-open');
-  document.removeEventListener('keydown', onDocumentKeydown);
-}
+const onCloseButtonClick = () => closeModal();
+const onPictureEscape = () => closeModal();
 
 const openPicture = ({url, description, likes, comments}) => {
-  image.src = url;
-  image.alt = description;
-  dialog.querySelector('.social__caption').textContent = description;
-  dialog.querySelector('.likes-count').textContent = likes;
-  dialog.querySelector('.comments-count').textContent = comments.length;
-  commentsForPhoto = comments;
-  list.replaceChildren();
-  showNextComments();
-  list.scrollTop = 0;
-  dialog.classList.remove('hidden');
-  document.body.classList.add('modal-open');
-  document.addEventListener('keydown', onDocumentKeydown);
-  closeButton.focus();
-};
+  imageElement.src = url;
+  imageElement.alt = description;
+  captionElement.textContent = description;
+  likesElement.textContent = likes;
+  totalElement.textContent = comments.length;
+  listElement.replaceChildren();
+  showNextComments(comments);
 
-loader.addEventListener('click', showNextComments);
-closeButton.addEventListener('click', closePicture);
+  const signal = openModal(dialogElement, closeButtonElement, onPictureEscape);
+  const onLoaderClick = () => showNextComments(comments);
+  loaderElement.addEventListener('click', onLoaderClick, {signal});
+  closeButtonElement.addEventListener('click', onCloseButtonClick, {signal});
+};
 
 export {openPicture};

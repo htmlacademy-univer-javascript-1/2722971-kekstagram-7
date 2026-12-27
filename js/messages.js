@@ -1,37 +1,39 @@
-const showMessage = (type) => {
-  const message = document.querySelector(`#${type}`).content.firstElementChild.cloneNode(true);
-  const button = message.querySelector('button');
-  const previousFocus = document.activeElement;
+import {openModal, closeModal} from './modal.js';
 
-  function closeMessage() {
-    document.removeEventListener('keydown', onMessageKeydown, true);
-    message.remove();
-    previousFocus.focus();
-  }
+const LOAD_ERROR = 'Не удалось загрузить фотографии. Обновите страницу, чтобы попробовать ещё раз.';
 
-  function onMessageKeydown(evt) {
-    if (evt.key === 'Escape') {
-      evt.stopPropagation();
+const createMessage = (selector) => {
+  const messageElement = document.querySelector(selector).content.firstElementChild.cloneNode(true);
+  const buttonElement = messageElement.querySelector('button');
+
+  const closeMessage = () => {
+    closeModal();
+    messageElement.remove();
+  };
+
+  const onMessageClick = (evt) => {
+    if (evt.target === messageElement || evt.target === buttonElement) {
       closeMessage();
     }
-  }
+  };
+  const onMessageEscape = () => closeMessage();
 
-  message.addEventListener('click', (evt) => {
-    if (evt.target === message || evt.target === button) {
-      closeMessage();
-    }
-  });
-  document.addEventListener('keydown', onMessageKeydown, true);
-  document.body.append(message);
-  button.focus();
+  return () => {
+    document.body.append(messageElement);
+    const signal = openModal(messageElement, buttonElement, onMessageEscape, false);
+    messageElement.addEventListener('click', onMessageClick, {signal});
+  };
 };
+
+const showSuccess = createMessage('#success');
+const showUploadError = createMessage('#error');
 
 const showLoadError = () => {
-  const alert = document.createElement('div');
-  alert.className = 'data-error';
-  alert.setAttribute('role', 'alert');
-  alert.textContent = 'Не удалось загрузить фотографии. Обновите страницу, чтобы попробовать ещё раз.';
-  document.body.prepend(alert);
+  const alertElement = document.createElement('div');
+  alertElement.classList.add('data-error');
+  alertElement.setAttribute('role', 'alert');
+  alertElement.textContent = LOAD_ERROR;
+  document.body.prepend(alertElement);
 };
 
-export {showMessage, showLoadError};
+export {showSuccess, showUploadError, showLoadError};
