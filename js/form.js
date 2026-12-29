@@ -3,25 +3,20 @@ import {enableEditor, resetEditor} from './editor.js';
 import {showSuccess, showUploadError} from './messages.js';
 import {openModal, closeModal} from './modal.js';
 import {showPreview, clearPreview} from './preview.js';
+import {formElement, overlayElement} from './upload-elements.js';
 import {createValidation} from './validation.js';
 
 const PENDING_LABEL = 'Публикую…';
 
-const formElement = document.querySelector('.img-upload__form');
 const inputElement = formElement.querySelector('.img-upload__input');
-const overlayElement = formElement.querySelector('.img-upload__overlay');
-const cancelButtonElement = formElement.querySelector('.img-upload__cancel');
-const submitButtonElement = formElement.querySelector('.img-upload__submit');
+const cancelButtonElement = overlayElement.querySelector('.img-upload__cancel');
+const submitButtonElement = overlayElement.querySelector('.img-upload__submit');
 const submitLabel = submitButtonElement.textContent;
 const validator = createValidation(formElement);
 
 const setPending = (pending) => {
   submitButtonElement.disabled = pending;
-  if (pending) {
-    submitButtonElement.textContent = PENDING_LABEL;
-  } else {
-    submitButtonElement.textContent = submitLabel;
-  }
+  submitButtonElement.textContent = pending ? PENDING_LABEL : submitLabel;
 };
 
 const onFormReset = () => {

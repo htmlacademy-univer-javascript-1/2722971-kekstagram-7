@@ -1,5 +1,6 @@
-const previewElement = document.querySelector('.img-upload__preview img');
-const sampleElements = document.querySelectorAll('.effects__preview');
+import {previewElement, effectsElement} from './upload-elements.js';
+
+const sampleElements = effectsElement.querySelectorAll('.effects__preview');
 const defaultSource = previewElement.src;
 let previewUrl;
 
@@ -23,4 +24,4 @@ const showPreview = (file) => {
   setPreview(previewUrl, `url("${previewUrl}")`);
 };
 
-export {previewElement, showPreview, clearPreview};
+export {showPreview, clearPreview};

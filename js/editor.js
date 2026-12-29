@@ -1,11 +1,11 @@
-import {previewElement} from './preview.js';
+import {overlayElement, previewElement, effectsElement} from './upload-elements.js';
 
 const SCALE_STEP = 25;
 const MIN_SCALE = 25;
 const MAX_SCALE = 100;
 const HANDLE_ATTRIBUTES = [{'aria-label': 'Интенсивность эффекта'}];
 
-const effectSettings = {
+const EFFECT_SETTINGS = {
   chrome: {filter: 'grayscale', range: {min: 0, max: 1}, step: 0.1, unit: ''},
   sepia: {filter: 'sepia', range: {min: 0, max: 1}, step: 0.1, unit: ''},
   marvin: {filter: 'invert', range: {min: 0, max: 100}, step: 1, unit: '%'},
@@ -13,11 +13,11 @@ const effectSettings = {
   heat: {filter: 'brightness', range: {min: 1, max: 3}, step: 0.1, unit: ''}
 };
 
-const scaleElement = document.querySelector('.scale__control--value');
-const smallerButtonElement = document.querySelector('.scale__control--smaller');
-const biggerButtonElement = document.querySelector('.scale__control--bigger');
-const effectsElement = document.querySelector('.effects');
-const containerElement = document.querySelector('.img-upload__effect-level');
+const controlsElement = overlayElement.querySelector('.scale');
+const scaleElement = controlsElement.querySelector('.scale__control--value');
+const smallerButtonElement = controlsElement.querySelector('.scale__control--smaller');
+const biggerButtonElement = controlsElement.querySelector('.scale__control--bigger');
+const containerElement = overlayElement.querySelector('.img-upload__effect-level');
 const levelElement = containerElement.querySelector('.effect-level__value');
 const sliderElement = containerElement.querySelector('.effect-level__slider');
 
@@ -50,7 +50,7 @@ const clearEffect = () => {
 };
 
 const onEffectsChange = (evt) => {
-  currentEffect = effectSettings[evt.target.value];
+  currentEffect = EFFECT_SETTINGS[evt.target.value];
   if (!currentEffect) {
     clearEffect();
     return;
